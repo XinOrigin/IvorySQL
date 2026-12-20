@@ -358,7 +358,7 @@ other			.
 										  (char) strtol(yytext + 2, NULL, 16));
 				}
 
-"\\".			{ ora_psqlscan_emit(cur_state, yytext + 1, 1); }
+"\\".			{ psqlscan_emit(cur_state, yytext + 1, 1); }
 
 {other}|\n		{ ECHO; }
 
