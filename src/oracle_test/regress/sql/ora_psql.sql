@@ -621,3 +621,20 @@ print x
 
 -- host variable not exist
 exec :nohostvar := '123'
+
+-- Backslash escape inside a quoted slash-command argument must not corrupt
+-- ora_scan_state->token_count and break a following anonymous PL/iSQL block.
+\set pat 'foo\_bar'
+BEGIN
+    NULL;
+END;
+/
+\unset pat
+
+\echo 'a\z'
+DECLARE
+    v INT := 1;
+BEGIN
+    NULL;
+END;
+/
