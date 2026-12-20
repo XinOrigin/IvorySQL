@@ -2396,6 +2396,8 @@ build_plisql_function_result_tupdesc_d(char prokind,
 						   0);
 	}
 
+	TupleDescFinalize(desc);
+
 	pfree(outargtypes);
 
 	for (i = 0; i < numargs; i++)

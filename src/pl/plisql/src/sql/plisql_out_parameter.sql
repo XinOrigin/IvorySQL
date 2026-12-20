@@ -1207,6 +1207,62 @@ begin
 	execute immediate ''declare books integer; begin books := 1000; :x := books + 100;end;'' using out id;
 end;');
 
+-- Test finalized TupleDesc on PL/iSQL OUT-parameter functions with toasted/external
+-- varlena payloads (exercises toast_flatten_tuple_to_datum -> heap_deform_tuple
+-- on build_plisql_function_result_tupdesc_d() and build_subprocfunction_result_tupdesc_t()).
+create table out_toast_src(val text);
+alter table out_toast_src alter column val set storage external;
+insert into out_toast_src values (repeat('x', 10000));
+
+create or replace function test_out_toasted(p_out out text) return integer is
+begin
+  select val into p_out from out_toast_src;
+  return 42;
+end;
+/
+
+declare
+  v_out text;
+  v_ret integer;
+begin
+  v_ret := test_out_toasted(v_out);
+  raise notice 'ret=%, len=%', v_ret, length(v_out);
+end;
+/
+
+create or replace package pkg_out_toasted as
+  function f_out(p_out out text) return integer;
+end pkg_out_toasted;
+/
+
+create or replace package body pkg_out_toasted as
+  function f_out(p_out out text) return integer is
+  begin
+    select val into p_out from out_toast_src;
+    return 99;
+  end;
+end pkg_out_toasted;
+/
+
+declare
+  v_out text;
+  v_ret integer;
+begin
+  v_ret := pkg_out_toasted.f_out(v_out);
+  raise notice 'pkg ret=%, len=%', v_ret, length(v_out);
+end;
+/
+
+-- Test finalized TupleDesc in pg_get_subprocs_in_package()
+select package_name, proc_name, kind, nargs
+from pg_get_subprocs_in_package()
+where package_name = 'pkg_out_toasted'
+order by proc_name;
+
+drop package pkg_out_toasted;
+drop function test_out_toasted(text);
+drop table out_toast_src;
+
 --clean data
 drop table books;
 
