@@ -621,3 +621,11 @@ print x
 
 -- host variable not exist
 exec :nohostvar := '123'
+
+-- psql :{?var} existence test in Oracle mode (including unsafe client encoding)
+\set ora_test_exists_var 1
+SELECT :{?ora_test_exists_var}, :{?ora_test_missing_var} FROM dual;
+\encoding GB18030
+SELECT :{?ora_test_exists_var}, :{?ora_test_missing_var} FROM dual;
+\encoding UTF8
+\unset ora_test_exists_var
