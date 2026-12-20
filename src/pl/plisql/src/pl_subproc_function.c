@@ -2840,6 +2840,8 @@ build_subprocfunction_result_tupdesc_t(PLiSQL_subproc_function * subprocfunc)
 						   0);
 	}
 
+	TupleDescFinalize(desc);
+
 	pfree(outargtypes);
 	pfree(outargnames);
 

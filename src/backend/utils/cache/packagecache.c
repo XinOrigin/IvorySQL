@@ -696,6 +696,8 @@ pg_get_subprocs_in_package(PG_FUNCTION_ARGS)
 	TupleDescInitEntry(tupdesc, (AttrNumber) 22, "data_scales",
 					   INT4ARRAYOID, -1, 0);
 
+	TupleDescFinalize(tupdesc);
+
 	/*
 	 * We put all the tuples into a tuplestore in one scan of the hashtable.
 	 * This avoids any issue of the hashtable possibly changing between calls.
